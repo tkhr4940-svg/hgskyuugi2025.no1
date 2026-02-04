@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>北海学園札幌高校 球技大会</title>
+  <meta name="description" content="北海学園札幌高校の球技大会公式ページ。開催概要、外部ページへのリンク（速報・お知らせ・スケジュール・競技種目・アクセス・問い合わせ）。">
+  <style>
+    :root{
+      /* === カラー === */
+      --navy: #0C2340;           /* 学校カラー（ネイビー） */
+      --navy-darker:#07152a;
+      --accent-gold:#FFD84D;     /* イベント感のゴールド */
+      --accent-blue:#43C1F2;     /* さわやかブルー */
+      --text: #ffffff;
+      --muted: #cdd7e1;
+      --card: #0f2a50cc;         /* 半透明カード */
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+
+      /* スマホ向けサイズ系（適度なタップ領域） */
+      --tap-min: 44px;
+      --wrap-max: 1100px;
+    }
+
+    html,body{
+      height:100%;
+      background: radial-gradient(1200px 600px at 15% 10%, #17355f 0%, var(--navy) 45%, var(--navy-darker) 100%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      line-height:1.65;
+      margin:0;
+      overflow-x:hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* ページ左右の余白を端末幅に応じて最適化 */
+    .container {
+      max-width: var(--wrap-max);
+      margin: 0 auto;
+      padding-left: max(16px, env(safe-area-inset-left));
+      padding-right: max(16px, env(safe-area-inset-right));
+    }
+
+    /* アニメ層（丸いボール） */
+    .balls-layer{
+      position: fixed; inset: 0; z-index: 0; overflow: visible; pointer-events: none;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.2), rgba(0,0,0,1) 35%, rgba(0,0,0,1) 65%, rgba(0,0,0,.2));
+    }
+    .ball{ position:absolute; left:-12vw; will-change: transform, left, top; animation: drift linear infinite; filter: drop-shadow(0 10px 12px rgba(0,0,0,.3)); }
+    .ball-core{
+      border-radius:50%;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), rgba(255,255,255,0) 35%),
+        radial-gradient(circle at 70% 75%, rgba(0,0,0,.25), rgba(0,0,0,0) 40%);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.06), inset 0 -6px 14px rgba(0,0,0,.25);
+      animation: bob ease-in-out infinite alternate; transform: translateZ(0);
+    }
+    .c-tennis    { background-color:#B7F73B; }
+    .c-basket    { background-color:#F2994A; }
+    .c-soccer    { background-color:#F2F2F2; }
+    .c-volley    { background-color:#4FC3F7; }
+    .c-baseball  { background-color:#FFFFFF; }
+    .c-dodge     { background-color:#F25F5C; }
+
+    @keyframes drift{ 0%{ transform: translateX(0) rotate(0deg);} 100%{ transform: translateX(120vw) rotate(720deg);} }
+    @keyframes bob{ 0%{ transform: translateY(calc(var(--bob, 16px) * -1)); } 100%{ transform: translateY(var(--bob, 16px)); } }
+
+    /* スキップリンク */
+    .skip-link{ position:absolute; left:-999px; top:auto; width:1px; height:1px; overflow:hidden; }
+    .skip-link:focus{ left: 16px; top: 16px; width:auto; height:auto; z-index:9999; background:#000; color:#fff; padding:.5rem .75rem; border-radius:.5rem; outline: 3px solid var(--accent-blue); }
+
+    /* ヘッダー（固定） */
+    header{
+      position: sticky; top: 0; z-index: 5;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(to bottom, rgba(12,35,64,.9), rgba(12,35,64,.6));
+      backdrop-filter: blur(10px);
+    }
+    .header-inner{
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 10px;
+    }
+    .brand{ display:flex; align-items:center; gap:.75rem; font-weight:700; letter-spacing:.02em; min-width:0; }
+    .brand__mark{ width:36px; height:36px; border-radius:50%; background: radial-gradient(circle at 30% 30%, #fff, #fff0 45%), var(--accent-blue); border:2px solid rgba(255,255,255,.65); box-shadow: 0 6px 14px rgba(0,0,0,.25), inset 0 0 0 2px rgba(255,255,255,.2); }
+    .brand div div{ white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+
+    /* ナビ（スマホは横スクロール） */
+    nav{
+      display:flex; align-items:center;
+      overflow-x:auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+      gap: 6px; padding: 6px 0;
+      scrollbar-width: none; /* Firefox */
+      max-width: 100%;
+    }
+    nav::-webkit-scrollbar{ display:none; }
+    nav a{
+      color: var(--text); text-decoration:none;
+      padding: 10px 14px; border-radius:999px;
+      border: 1px solid rgba(255,255,255,.14);
+      transition: transform .15s ease, background-color .2s ease, color .2s ease;
+      white-space: nowrap; line-height: 1;
+      min-height: var(--tap-min);
+      display:inline-flex; align-items:center;
+      font-size: 0.95rem;
+      background: rgba(255,255,255,.06);
+    }
+    nav a:hover{ background: rgba(255,255,255,.14); transform: translateY(-1px); }
+    nav a[aria-disabled="true"]{ opacity:.55; cursor:not-allowed; }
+
+    /* ヒーロー */
+    .hero{ position:relative; z-index:1; padding: clamp(28px, 6vw, 80px) 0 32px; text-align:center; }
+    .eyebrow{ display:inline-block; font-size:.9rem; letter-spacing:.15em; color: #111; background: linear-gradient(90deg, var(--accent-gold), #FFB703); padding: .35rem .75rem; border-radius: 999px; box-shadow: var(--shadow); }
+    .headline{ font-size: clamp(26px, 6vw, 44px); margin: 14px auto 10px; font-weight: 800; line-height: 1.25; text-wrap: balance; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+    .sub{ max-width: 780px; margin: 0 auto 22px; color: var(--muted); font-size: clamp(15px, 4vw, 18px); padding: 0 8px; }
+
+    .cta{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+      padding: 14px 18px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,.18);
+      text-decoration:none; color:#0b172b; font-weight:700;
+      background: linear-gradient(180deg, #fff, #dfe9ff);
+      box-shadow: var(--shadow);
+      transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
+      min-height: var(--tap-min);
+    }
+    .btn:hover{ transform: translateY(-2px); filter: brightness(1.02); }
+    .btn--outline{ background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,.35); box-shadow: none; }
+    .btn--outline:hover{ background: rgba(255,255,255,.12); }
+
+    /* セクション共通 */
+    main{ position: relative; z-index: 1; padding: 0 0 max(72px, env(safe-area-inset-bottom)); }
+    .info-card{
+      max-width: 980px; margin: 16px auto;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.12); border-radius: 16px; box-shadow: 0 8px 22px rgba(0,0,0,.28);
+      overflow:hidden;
+    }
+    .info-card__inner{ padding: 18px; }
+    .info-card h2{ font-size: 1.15rem; font-weight:800; letter-spacing:.02em; margin: 2px 0 8px; }
+    .spark{ color: #0b172b; background: linear-gradient(90deg, var(--accent-gold), #FFB703); padding: .2rem .55rem; border-radius: .5rem; box-shadow: 0 6px 12px rgba(0,0,0,.25); }
+    .muted{ color: var(--muted); }
+
+    /* フッター */
+    footer{ position: relative; z-index:1; padding: 28px 0 max(60px, env(safe-area-inset-bottom)); text-align:center; color: var(--muted); }
+    footer a{ color: var(--accent-blue); }
+
+    /* --------- レスポンシブ調整 --------- */
+    @media (max-width: 640px){
+      .brand__mark{ width:32px; height:32px; }
+      nav a{ padding: 10px 12px; font-size: 0.9rem; }
+      .cta{ gap:10px; }
+
+      /* スマホはCTAを縦積み＆幅いっぱいにして押しやすく */
+      .cta .btn{
+        width: min(520px, 100%);
+      }
+
+      /* カードの余白をやや控えめに */
+      .info-card__inner{ padding:16px; }
+    }
+
+    /* アニメ低減 */
+    @media (prefers-reduced-motion: reduce){
+      .ball, .ball-core{ animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">本文へスキップ</a>
+
+  <!-- アニメーションボール -->
+  <div class="balls-layer" aria-hidden="true"></div>
+
+  <header>
+    <div class="container header-inner">
+      <div class="brand" aria-label="サイトタイトル">
+        <div class="brand__mark" aria-hidden="true"></div>
+        <div>
+          <div style="opacity:.9;font-size:.9rem;">北海学園札幌高校</div>
+          <div style="font-size:1.05rem;">球技大会</div>
+        </div>
+      </div>
+      <nav aria-label="主要ナビゲーション">
+        <!-- 指定リンクを各ナビに設定（別タブで開く） -->
+        <a id="lnkFlash"
+           href="https://docs.google.com/spreadsheets/d/e/2PACX-1vS0Om5WZNSiLFyq_isv6D7XHGrKLb9pGWo61IuLyu7YZUGBWkqYppL7yjX3bS-V6LhNor_xq7cR5GBO/pubhtml"
+           target="_blank" rel="noopener noreferrer" title="速報（別タブで開きます）">速報</a>
+        <a id="lnkNews"
+           href="https://docs.google.com/document/d/e/2PACX-1vTew8pziDIiqB9b9E3gquQnpsIwyGg0ndx9J6EjY5EhVNJ4GOIejcwP9NVzn2stSsC2METhJOkNElOk/pub"
+           target="_blank" rel="noopener noreferrer" title="お知らせ（別タブで開きます）">お知らせ</a>
+        <a id="lnkSchedule"
+           href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ8aEmJze8Jx57Td6h8_bjW26GRE6YwzcJt1mNRnfqd81Zy7A0TNkdnfvv1MpOr4Q/pubhtml?gid=441716650&amp;single=true"
+           target="_blank" rel="noopener noreferrer" title="スケジュール（別タブで開きます）">スケジュール</a>
+        <a id="lnkSports"
+           href="https://docs.google.com/document/d/e/2PACX-1vSeFHZKx5Y5DWJdbbBOq9CatSVCTM_vvIJ-uZKB2yYWjuZPMkDaU91M-NvNhlzCr4557urSRzb6QzDV/pub"
+           target="_blank" rel="noopener noreferrer" title="競技種目（別タブで開きます）">競技種目</a>
+        <!-- 未指定リンクは無効化（必要時にhrefを設定） -->
+        <a id="lnkAccess" href="javascript:void(0)" aria-disabled="true" title="アクセス（準備中）">アクセス</a>
+        <a id="lnkContact" href="javascript:void(0)" aria-disabled="true" title="問い合わせ（準備中）">問い合わせ</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container" style="text-align:center;">
+      <span class="eyebrow">SCHOOL SPORTS FESTIVAL</span>
+      <h1 class="headline"><span>北海学園札幌高校 <span style="color:var(--accent-gold)">球技大会</span></span></h1>
+      <p class="sub">
+        仲間と全力で、笑顔で、そしてフェアに。<br>
+        今年も熱い戦いがはじまります！
+      </p>
+      <div class="cta">
+        <!-- CTAにも該当リンクを設定 -->
+        <a id="ctaSchedule" class="btn"
+           href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ8aEmJze8Jx57Td6h8_bjW26GRE6YwzcJt1mNRnfqd81Zy7A0TNkdnfvv1MpOr4Q/pubhtml?gid=441716650&amp;single=true"
+           target="_blank" rel="noopener noreferrer" title="スケジュール（別タブで開きます）">⏰ スケジュールを見る</a>
+        <a id="ctaNews" class="btn btn--outline"
+           href="https://docs.google.com/document/d/e/2PACX-1vTew8pziDIiqB9b9E3gquQnpsIwyGg0ndx9J6EjY5EhVNJ4GOIejcwP9NVzn2stSsC2METhJOkNElOk/pub"
+           target="_blank" rel="noopener noreferrer" title="お知らせ（別タブで開きます）">📣 最新のお知らせ</a>
+      </div>
+    </div>
+  </section>
+
+  <main id="main">
+    <div class="container">
+      <div class="info-card" aria-live="polite">
+        <div class="info-card__inner">
+          <h2><span class="spark">ご案内</span></h2>
+          <p>
+            本ページでは開催概要と外部ページへのリンクを提供します。<br>
+            詳細（速報／お知らせ／スケジュール／競技種目／アクセス／問い合わせ）は上部ナビから各ページをご覧ください。
+          </p>
+          <p class="muted" style="margin-top:.5rem;">
+            ※ 外部リンクは別タブで開きます。未設定のメニューは無効になっています。
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      © <span id="year"></span> <span>北海学園札幌高校</span> 球技大会
+    </div>
+  </footer>
+
+  <script>
+    // 年表示
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // 画面幅に応じて背景ボールのアニメを軽量化
+    const isSmall = window.matchMedia('(max-width: 480px)').matches;
+    const BALL_COUNT = isSmall ? 8 : 14;
+    const SIZE_MIN = 20, SIZE_MAX = isSmall ? 64 : 96;
+    const SPEED_MIN = 16, SPEED_MAX = 42, BOB_MIN = 8, BOB_MAX = 26;
+
+    const palette = ["c-tennis","c-basket","c-soccer","c-volley","c-baseball","c-dodge"];
+    const layer = document.querySelector('.balls-layer');
+
+    function rand(min, max){ return Math.random() * (max - min) + min; }
+    function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function spawnBall(){
+      const wrap = document.createElement('div'); wrap.className = 'ball';
+      const core = document.createElement('div'); core.className = 'ball-core ' + pick(palette);
+      const size = Math.round(rand(SIZE_MIN, SIZE_MAX));
+      core.style.width = size + 'px'; core.style.height = size + 'px';
+      wrap.style.top = rand(5, 85) + 'vh';
+      const duration = rand(SPEED_MIN, SPEED_MAX);
+      wrap.style.animationDuration = duration + 's';
+      wrap.style.animationDelay = (-1 * rand(0, duration)) + 's';
+      const bob = Math.round(rand(BOB_MIN, BOB_MAX));
+      core.style.setProperty('--bob', bob + 'px');
+      core.style.animationDuration = rand(2.4, 4.4) + 's';
+      core.style.animationDelay = rand(0, 2) + 's';
+      const depth = rand(0.6, 1.0); core.style.opacity = depth.toFixed(2);
+      wrap.appendChild(core); layer.appendChild(wrap);
+    }
+    for(let i=0; i<BALL_COUNT; i++) spawnBall();
+
+    setInterval(()=>{
+      if(document.hidden) return;
+      const children = layer.children; if(!children.length) return;
+      const idx = Math.floor(Math.random()*children.length);
+      const wrap = children[idx];
+      wrap.style.top = rand(5, 85) + 'vh';
+      wrap.style.animationDuration = rand(SPEED_MIN, SPEED_MAX) + 's';
+    }, 5000);
+  </script>
+</body>
+</html>
